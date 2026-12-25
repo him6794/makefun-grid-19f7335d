@@ -15,7 +15,6 @@ def _grid_answer(lines, i, R, C):
     """Consume R grid rows starting at lines[i]; return (answer, next_i)."""
     W = C + 2  # padded width
     size = W * (R + 2)
-    grid = bytearray([_WALL]) * size
     dist = [0] * size
     # Seal the padded border as seen so BFS never leaves the grid.
     for j in range(W):
@@ -26,13 +25,10 @@ def _grid_answer(lines, i, R, C):
         dist[r * W + W - 1] = 1
     queue = []
     q_append = queue.append
-    _tab = bytes.maketrans(bytes([35, 83]), bytes([0, 0]))
     for r in range(R):
         row = lines[i]
         i += 1
         base = (r + 1) * W + 1
-        # Grid keeps only '.' bytes (others -> 0) for the dot test in BFS.
-        grid[base:base + C] = row[:C].translate(_tab)
         # Mark walls as seen (dist=1) so BFS needs no wall test; collect
         # sources with dist=1 (distance 0, stored as +1).
         k = row.find(35)
@@ -49,7 +45,6 @@ def _grid_answer(lines, i, R, C):
     head = 0
     total = 0
     d = dist
-    g = grid
     while head < len(queue):
         cur = queue[head]
         head += 1
@@ -58,26 +53,22 @@ def _grid_answer(lines, i, R, C):
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb]:  # '.'
-                total += nd - 1
+            total += nd - 1
         nb = cur + W
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb]:
-                total += nd - 1
+            total += nd - 1
         nb = cur - 1
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb]:
-                total += nd - 1
+            total += nd - 1
         nb = cur + 1
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb]:
-                total += nd - 1
+            total += nd - 1
     return total, i
 
 

@@ -26,19 +26,24 @@ def _grid_answer(lines, i, R, C):
         dist[r * W + W - 1] = 1
     queue = []
     q_append = queue.append
+    _tab = bytes.maketrans(bytes([35, 83]), bytes([0, 0]))
     for r in range(R):
         row = lines[i]
         i += 1
         base = (r + 1) * W + 1
-        grid[base:base + len(row)] = row[:C]
+        # Grid keeps only '.' bytes (others -> 0) for the dot test in BFS.
+        grid[base:base + C] = row[:C].translate(_tab)
         # Mark walls as seen (dist=1) so BFS needs no wall test; collect
         # sources with dist=1 (distance 0, stored as +1).
-        for pos, ch in enumerate(row[:C], base):
-            if ch == 35:  # '#'
-                dist[pos] = 1
-            elif ch == 83:  # 'S'
-                dist[pos] = 1
-                q_append(pos)
+        k = row.find(35)
+        while k >= 0 and k < C:
+            dist[base + k] = 1
+            k = row.find(35, k + 1)
+        k = row.find(83)
+        while k >= 0 and k < C:
+            dist[base + k] = 1
+            q_append(base + k)
+            k = row.find(83, k + 1)
     if not queue:
         return 0, i
     head = 0
@@ -53,25 +58,25 @@ def _grid_answer(lines, i, R, C):
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb] == 46:  # '.'
+            if g[nb]:  # '.'
                 total += nd - 1
         nb = cur + W
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb] == 46:
+            if g[nb]:
                 total += nd - 1
         nb = cur - 1
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb] == 46:
+            if g[nb]:
                 total += nd - 1
         nb = cur + 1
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            if g[nb] == 46:
+            if g[nb]:
                 total += nd - 1
     return total, i
 

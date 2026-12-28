@@ -17,12 +17,10 @@ def _grid_answer(lines, i, R, C):
     size = W * (R + 2)
     dist = [0] * size
     # Seal the padded border as seen so BFS never leaves the grid.
-    for j in range(W):
-        dist[j] = 1
-        dist[size - W + j] = 1
-    for r in range(R + 2):
-        dist[r * W] = 1
-        dist[r * W + W - 1] = 1
+    dist[:W] = [1] * W
+    dist[size - W:] = [1] * W
+    dist[::W] = [1] * (R + 2)
+    dist[W - 1::W] = [1] * (R + 2)
     queue = []
     q_append = queue.append
     for r in range(R):

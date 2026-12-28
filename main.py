@@ -51,22 +51,22 @@ def _grid_answer(lines, i, R, C):
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            total += nd - 1
+            total += d[cur]
         nb = cur + W
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            total += nd - 1
+            total += d[cur]
         nb = cur - 1
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            total += nd - 1
+            total += d[cur]
         nb = cur + 1
         if not d[nb]:
             d[nb] = nd
             q_append(nb)
-            total += nd - 1
+            total += d[cur]
     return total, i
 
 
